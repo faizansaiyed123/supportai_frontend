@@ -59,22 +59,26 @@ export default function ConversationDetailPage({ params }: { params: Promise<{ i
   const askQuestion = useAskQuestion(orgId!, conversationId);
   const escalate = useEscalateConversation(orgId!, conversationId);
   const [question, setQuestion] = useState("");
+  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const [lastLowConfidence, setLastLowConfidence] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [data?.messages.length]);
+  }, [data?.messages.length, pendingQuestion]);
 
   const handleAsk = async () => {
     const trimmed = question.trim();
     if (!trimmed) return;
     setQuestion("");
+    setPendingQuestion(trimmed);
     try {
       const result = await askQuestion.mutateAsync({ question: trimmed });
       setLastLowConfidence(result.low_confidence);
     } catch (err) {
       showToast("error", err instanceof ApiError ? err.detail : "Couldn't send that question. Please try again.");
+    } finally {
+      setPendingQuestion(null);
     }
   };
 
@@ -121,6 +125,26 @@ export default function ConversationDetailPage({ params }: { params: Promise<{ i
           </p>
         ) : (
           data!.messages.map((m) => <MessageBubble key={m.id} message={m} />)
+        )}
+
+        {pendingQuestion && (
+          <>
+            <div className="flex flex-col gap-2 items-end">
+              <div className="max-w-lg rounded-lg px-4 py-2.5 text-sm bg-brand-600 text-white">
+                {pendingQuestion}
+              </div>
+            </div>
+            <div className="flex flex-col gap-2 items-start">
+              <div className="max-w-lg rounded-lg px-4 py-2.5 text-sm bg-neutral-100 text-neutral-600 flex items-center gap-2">
+                <span className="inline-flex gap-1 items-center" aria-hidden="true">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-600 animate-bounce [animation-delay:-0.3s]"></span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-600 animate-bounce [animation-delay:-0.15s]"></span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-600 animate-bounce"></span>
+                </span>
+                <span className="text-xs text-neutral-500 font-medium">Searching knowledge base and generating answer...</span>
+              </div>
+            </div>
+          </>
         )}
 
         {lastLowConfidence && (
