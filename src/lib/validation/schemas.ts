@@ -72,7 +72,11 @@ export const createCustomerSchema = z.object({
 export type CreateCustomerFormValues = z.infer<typeof createCustomerSchema>;
 
 export const addUrlDocumentSchema = z.object({
-  url: z.string().url("Enter a valid URL").max(2000),
+  url: z
+    .string()
+    .url("Enter a valid URL")
+    .regex(/^https?:\/\//i, "Only http:// and https:// URLs are supported")
+    .max(2000),
   title: z.string().max(500).optional().or(z.literal("")),
 });
 export type AddUrlDocumentFormValues = z.infer<typeof addUrlDocumentSchema>;
