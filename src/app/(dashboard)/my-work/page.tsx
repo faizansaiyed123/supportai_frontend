@@ -116,7 +116,7 @@ export default function MyWorkPage() {
                         {ticket.customer_name ??
                           ticket.customer_email ??
                           "Customer"}{" "}
-                        · Case {ticket.id.slice(0, 8)} · Updated{" "}
+                        · Case {ticket.id.slice(0, 8)} · Created{" "}
                         {formatRelativeTime(ticket.created_at)}
                       </p>
                     </div>

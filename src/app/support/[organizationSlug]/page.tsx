@@ -164,6 +164,15 @@ export default function CustomerSupportPage({
     }
   };
 
+  const handleStartNewRequest = () => {
+    window.sessionStorage.removeItem(storageKey);
+    setSnapshot(null);
+    setAccessToken(null);
+    setReply("");
+    setInitialMessage("");
+    setError(null);
+  };
+
   const handleReply = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const message = reply.trim();
@@ -361,10 +370,19 @@ export default function CustomerSupportPage({
                 </p>
               )}
               {isFinished ? (
-                <p className="py-2 text-center text-sm text-neutral-500">
-                  This conversation is marked {snapshot.status}. Start a new
-                  request if you need more help.
-                </p>
+                <div className="flex flex-col items-center gap-3 py-2">
+                  <p className="text-center text-sm text-neutral-500">
+                    This conversation is marked {snapshot.status}. Start a new
+                    request if you need more help.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleStartNewRequest}
+                    className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+                  >
+                    Start a new support request
+                  </button>
+                </div>
               ) : (
                 <form onSubmit={handleReply} className="flex items-end gap-2">
                   <textarea
