@@ -174,7 +174,7 @@ export default function ConversationDetailPage({ params }: { params: Promise<{ i
             <Skeleton className="h-16 w-3/4" />
           </div>
         ) : isError || conversationQuery.isError ? (
-          <Alert tone="danger">Couldn't load this conversation. It may have been removed or you may not have access.</Alert>
+          <Alert tone="danger">Couldn&apos;t load this conversation. It may have been removed or you may not have access.</Alert>
         ) : data?.messages.length === 0 ? (
           <p className="py-12 text-center text-sm text-neutral-500">
             Ask SupportAI privately or send a customer message to begin.
@@ -207,7 +207,7 @@ export default function ConversationDetailPage({ params }: { params: Promise<{ i
           <Alert tone="warning">
             <span className="flex items-center gap-1.5">
               <TriangleAlert className="h-4 w-4" aria-hidden="true" />
-              SupportAI couldn't verify an answer from the available knowledge. Check the linked ticket for human follow-up.
+              SupportAI couldn&apos;t verify an answer from the available knowledge. Check the linked ticket for human follow-up.
             </span>
           </Alert>
         )}

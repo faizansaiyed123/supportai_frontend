@@ -103,7 +103,7 @@ export default function TicketDetailPage({
   if (isError || !ticket) {
     return (
       <Alert tone="danger">
-        Couldn't load this ticket. It may not exist or may not be assigned to you.
+        Couldn&apos;t load this ticket. It may not exist or may not be assigned to you.
       </Alert>
     );
   }
@@ -185,7 +185,7 @@ export default function TicketDetailPage({
               <div>
                 <CardTitle>Internal notes</CardTitle>
                 <p className="mt-1 text-xs font-normal text-neutral-500">
-                  Visible to your organization's support team only. Customers
+                  Visible to your organization&apos;s support team only. Customers
                   cannot access these notes.
                 </p>
               </div>

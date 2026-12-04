@@ -34,6 +34,8 @@ export default function CustomerSupportPage({
   const [initialMessage, setInitialMessage] = useState("");
   const [reply, setReply] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const activeConversationId = snapshot?.conversation_id;
+  const activeConversationStatus = snapshot?.status;
 
   useEffect(() => {
     let cancelled = false;
@@ -76,7 +78,12 @@ export default function CustomerSupportPage({
   }, [storageKey]);
 
   useEffect(() => {
-    if (!snapshot || !accessToken || ["resolved", "closed"].includes(snapshot.status)) {
+    if (
+      !activeConversationId ||
+      !accessToken ||
+      activeConversationStatus === "resolved" ||
+      activeConversationStatus === "closed"
+    ) {
       return;
     }
 
@@ -88,7 +95,7 @@ export default function CustomerSupportPage({
       inFlight = true;
       try {
         const updated = await publicSupportApi.get(
-          snapshot.conversation_id,
+          activeConversationId,
           accessToken,
         );
         if (!cancelled) setSnapshot(updated);
@@ -107,7 +114,7 @@ export default function CustomerSupportPage({
       cancelled = true;
       window.clearInterval(intervalId);
     };
-  }, [snapshot?.conversation_id, snapshot?.status, accessToken]);
+  }, [activeConversationId, activeConversationStatus, accessToken]);
 
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -220,7 +227,7 @@ export default function CustomerSupportPage({
                 How can we help?
               </h2>
               <p className="mt-1 text-sm text-neutral-500">
-                Tell us what's happening. Our assistant checks the support
+                Tell us what&apos;s happening. Our assistant checks the support
                 knowledge and brings in a person when needed.
               </p>
             </div>

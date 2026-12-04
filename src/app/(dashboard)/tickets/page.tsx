@@ -204,7 +204,7 @@ export default function TicketsPage() {
       <Card>
         {isError ? (
           <div className="p-5 text-sm text-danger-600">
-            Couldn't load tickets. Please refresh.
+            Couldn&apos;t load tickets. Please refresh.
           </div>
         ) : !isLoading && (data?.tickets.length ?? 0) === 0 ? (
           <EmptyState

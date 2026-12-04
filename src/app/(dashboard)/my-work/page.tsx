@@ -92,7 +92,7 @@ export default function MyWorkPage() {
             </div>
           ) : isError ? (
             <p className="text-sm text-danger-600">
-              Couldn't load your work. Refresh and try again.
+              Couldn&apos;t load your work. Refresh and try again.
             </p>
           ) : tickets.length === 0 ? (
             <EmptyState

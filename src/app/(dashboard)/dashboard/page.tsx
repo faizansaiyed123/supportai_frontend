@@ -74,7 +74,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-neutral-900">Dashboard</h1>
-        <p className="mt-1 text-sm text-neutral-500">An overview of what's happening across your organization.</p>
+        <p className="mt-1 text-sm text-neutral-500">An overview of what&apos;s happening across your organization.</p>
       </div>
 
       {(role === "owner" || role === "admin") && (
