@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Ticket as TicketIcon } from "lucide-react";
+
 import { useAuth } from "@/lib/auth/AuthContext";
 import { roleCan } from "@/lib/auth/permissions";
 import { useCreateTicket, useTickets } from "@/lib/hooks/useTickets";
@@ -15,29 +16,53 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
-import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/ui/Table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from "@/components/ui/Table";
 import { TableRowSkeleton } from "@/components/ui/Skeleton";
-import { TicketPriorityBadge, TicketStatusBadge } from "@/components/ui/StatusBadge";
+import {
+  TicketPriorityBadge,
+  TicketStatusBadge,
+} from "@/components/ui/StatusBadge";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError } from "@/lib/api/client";
-import { createTicketSchema, type CreateTicketFormValues } from "@/lib/validation/schemas";
+import {
+  createTicketSchema,
+  type CreateTicketFormValues,
+} from "@/lib/validation/schemas";
 import { formatRelativeTime } from "@/lib/utils/format";
 import type { TicketStatus } from "@/types/api";
 
-const STATUS_TABS: { label: string; value: TicketStatus | undefined }[] = [
+const STATUS_TABS: {
+  label: string;
+  value: TicketStatus | undefined;
+}[] = [
   { label: "All", value: undefined },
   { label: "Open", value: "open" },
+  { label: "In progress", value: "in_progress" },
   { label: "Pending", value: "pending" },
   { label: "Resolved", value: "resolved" },
   { label: "Closed", value: "closed" },
 ];
 
-function CreateTicketModal({ orgId, isOpen, onClose }: { orgId: string; isOpen: boolean; onClose: () => void }) {
+function CreateTicketModal({
+  orgId,
+  isOpen,
+  onClose,
+}: {
+  orgId: string;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
   const { showToast } = useToast();
   const router = useRouter();
   const { data: customersData } = useCustomers(orgId);
   const createTicket = useCreateTicket(orgId);
-
   const {
     register,
     handleSubmit,
@@ -59,8 +84,13 @@ function CreateTicketModal({ orgId, isOpen, onClose }: { orgId: string; isOpen: 
       showToast("success", "Ticket created.");
       handleClose();
       router.push(`/tickets/${ticket.id}`);
-    } catch (err) {
-      showToast("error", err instanceof ApiError ? err.detail : "Couldn't create ticket.");
+    } catch (error) {
+      showToast(
+        "error",
+        error instanceof ApiError
+          ? error.detail
+          : "Couldn't create ticket.",
+      );
     }
   };
 
@@ -68,33 +98,56 @@ function CreateTicketModal({ orgId, isOpen, onClose }: { orgId: string; isOpen: 
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="New ticket">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="space-y-4"
+      >
         {customers.length === 0 ? (
           <p className="text-sm text-neutral-500">
             You need at least one customer before creating a ticket.{" "}
-            <a href="/customers" className="font-medium text-brand-600 hover:text-brand-700">
+            <a
+              href="/customers"
+              className="font-medium text-brand-600 hover:text-brand-700"
+            >
               Add one first
             </a>
             .
           </p>
         ) : (
           <>
-            <Select label="Customer" error={errors.customer_id?.message} {...register("customer_id")}>
+            <Select
+              label="Customer"
+              error={errors.customer_id?.message}
+              {...register("customer_id")}
+            >
               <option value="">Select a customer</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name ?? c.email ?? c.id}
+              {customers.map((customer) => (
+                <option key={customer.id} value={customer.id}>
+                  {customer.name ?? customer.email ?? customer.id}
                 </option>
               ))}
             </Select>
-            <Input label="Title" error={errors.title?.message} {...register("title")} />
-            <Select label="Priority" error={errors.priority?.message} {...register("priority")}>
+            <Input
+              label="Title"
+              error={errors.title?.message}
+              {...register("title")}
+            />
+            <Select
+              label="Priority"
+              error={errors.priority?.message}
+              {...register("priority")}
+            >
               <option value="low">Low</option>
               <option value="normal">Normal</option>
               <option value="high">High</option>
               <option value="urgent">Urgent</option>
             </Select>
-            <Button type="submit" className="w-full" isLoading={createTicket.isPending}>
+            <Button
+              type="submit"
+              className="w-full"
+              isLoading={createTicket.isPending}
+            >
               Create ticket
             </Button>
           </>
@@ -108,7 +161,9 @@ export default function TicketsPage() {
   const { orgId, role } = useAuth();
   const canManage = roleCan(role, "tickets:manage");
   const router = useRouter();
-  const [statusFilter, setStatusFilter] = useState<TicketStatus | undefined>(undefined);
+  const [statusFilter, setStatusFilter] = useState<
+    TicketStatus | undefined
+  >(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { data, isLoading, isError } = useTickets(orgId!, statusFilter);
 
@@ -117,7 +172,9 @@ export default function TicketsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-neutral-900">Tickets</h1>
-          <p className="mt-1 text-sm text-neutral-500">Track and resolve customer support requests.</p>
+          <p className="mt-1 text-sm text-neutral-500">
+            Track, assign, and resolve customer support cases.
+          </p>
         </div>
         {canManage && (
           <Button onClick={() => setIsModalOpen(true)}>
@@ -127,16 +184,17 @@ export default function TicketsPage() {
         )}
       </div>
 
-      <div className="flex gap-1 border-b border-neutral-200">
+      <div className="flex flex-wrap gap-1 border-b border-neutral-200">
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.label}
             onClick={() => setStatusFilter(tab.value)}
-            className={`border-b-2 px-3 py-2 text-sm font-medium ${
+            aria-pressed={statusFilter === tab.value}
+            className={
               statusFilter === tab.value
-                ? "border-brand-600 text-brand-600"
-                : "border-transparent text-neutral-500 hover:text-neutral-700"
-            }`}
+                ? "border-b-2 border-brand-600 px-3 py-2 text-sm font-medium text-brand-600"
+                : "border-b-2 border-transparent px-3 py-2 text-sm font-medium text-neutral-500 hover:text-neutral-700"
+            }
           >
             {tab.label}
           </button>
@@ -145,12 +203,14 @@ export default function TicketsPage() {
 
       <Card>
         {isError ? (
-          <div className="p-5 text-sm text-danger-600">Couldn&apos;t load tickets. Please refresh.</div>
-        ) : !isLoading && data!.tickets.length === 0 ? (
+          <div className="p-5 text-sm text-danger-600">
+            Couldn't load tickets. Please refresh.
+          </div>
+        ) : !isLoading && (data?.tickets.length ?? 0) === 0 ? (
           <EmptyState
             icon={TicketIcon}
             title="No tickets here"
-            description="Tickets will show up once created."
+            description="Tickets will show up once created or assigned."
             action={
               canManage ? (
                 <Button size="sm" onClick={() => setIsModalOpen(true)}>
@@ -164,6 +224,7 @@ export default function TicketsPage() {
             <TableHead>
               <tr>
                 <TableHeaderCell>Title</TableHeaderCell>
+                <TableHeaderCell>Customer</TableHeaderCell>
                 <TableHeaderCell>Status</TableHeaderCell>
                 <TableHeaderCell>Priority</TableHeaderCell>
                 <TableHeaderCell>Created</TableHeaderCell>
@@ -171,17 +232,29 @@ export default function TicketsPage() {
             </TableHead>
             <TableBody>
               {isLoading
-                ? Array.from({ length: 4 }).map((_, i) => <TableRowSkeleton key={i} columns={4} />)
-                : data!.tickets.map((ticket) => (
-                    <TableRow key={ticket.id} onClick={() => router.push(`/tickets/${ticket.id}`)}>
-                      <TableCell className="font-medium text-neutral-900">{ticket.title}</TableCell>
+                ? Array.from({ length: 4 }).map((_, index) => (
+                    <TableRowSkeleton key={index} columns={5} />
+                  ))
+                : data?.tickets.map((ticket) => (
+                    <TableRow
+                      key={ticket.id}
+                      onClick={() => router.push(`/tickets/${ticket.id}`)}
+                    >
+                      <TableCell className="font-medium text-neutral-900">
+                        {ticket.title}
+                      </TableCell>
+                      <TableCell>
+                        {ticket.customer_name ?? ticket.customer_email ?? "—"}
+                      </TableCell>
                       <TableCell>
                         <TicketStatusBadge status={ticket.status} />
                       </TableCell>
                       <TableCell>
                         <TicketPriorityBadge priority={ticket.priority} />
                       </TableCell>
-                      <TableCell>{formatRelativeTime(ticket.created_at)}</TableCell>
+                      <TableCell>
+                        {formatRelativeTime(ticket.created_at)}
+                      </TableCell>
                     </TableRow>
                   ))}
             </TableBody>
@@ -189,7 +262,11 @@ export default function TicketsPage() {
         )}
       </Card>
 
-      <CreateTicketModal orgId={orgId!} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <CreateTicketModal
+        orgId={orgId!}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </div>
   );
 }

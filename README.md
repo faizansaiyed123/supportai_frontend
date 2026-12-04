@@ -55,8 +55,19 @@ default.
 | `npm test` | Vitest unit tests |
 | `npm run test:e2e` | Playwright end-to-end tests |
 
-`npm run lint` needs an ESLint 9 flat config (`eslint.config.js`), which this repository does not
-have yet. `npm run typecheck`, `npm test` and `npm run test:e2e` work.
+`npm run lint` uses the checked-in ESLint 9 flat config (`eslint.config.mjs`). `npm run typecheck`,
+`npm test` and `npm run test:e2e` are also available.
+
+## Customer support portal
+
+A company shares its public customer support page at:
+
+`https://<your-frontend-host>/support/<organization-slug>`
+
+Owners and admins can copy the exact organization-specific path from the SupportAI dashboard.
+Customers start a conversation without a staff account; each conversation uses a private
+conversation token. This release provides a hosted support page, not an embeddable JavaScript
+widget or an email support channel.
 
 ## How the image is built
 
