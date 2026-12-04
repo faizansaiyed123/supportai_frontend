@@ -15,8 +15,12 @@ export function useCreateCustomer(orgId: string) {
   });
 }
 
-export function useMemberships(orgId: string) {
-  return useQuery({ queryKey: ["memberships", orgId], queryFn: () => membershipsApi.list(orgId) });
+export function useMemberships(orgId: string, enabled = true) {
+  return useQuery({
+    queryKey: ["memberships", orgId],
+    queryFn: () => membershipsApi.list(orgId),
+    enabled,
+  });
 }
 
 export function useInviteMember(orgId: string) {

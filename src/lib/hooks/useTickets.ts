@@ -19,10 +19,12 @@ export function useTickets(
   orgId: string,
   statusFilter?: TicketStatus,
   mine = false,
+  enabled = true,
 ) {
   return useQuery({
     queryKey: KEYS.list(orgId, statusFilter, mine),
     queryFn: () => ticketsApi.list(orgId, statusFilter, mine),
+    enabled,
     refetchInterval: mine ? 15000 : false,
   });
 }

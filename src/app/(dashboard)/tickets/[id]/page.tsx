@@ -51,7 +51,7 @@ export default function TicketDetailPage({
 
   const { data: ticket, isLoading, isError } = useTicket(orgId!, ticketId);
   const { data: notesData } = useTicketNotes(orgId!, ticketId);
-  const { data: membershipsData } = useMemberships(orgId!);
+  const { data: membershipsData } = useMemberships(orgId!, roleCan(role, "members:read"));
   const updateStatus = useUpdateTicketStatus(orgId!, ticketId);
   const assignTicket = useAssignTicket(orgId!, ticketId);
   const addNote = useAddTicketNote(orgId!, ticketId);

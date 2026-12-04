@@ -16,7 +16,7 @@ import { formatRelativeTime } from "@/lib/utils/format";
 
 export default function MyWorkPage() {
   const { orgId, role } = useAuth();
-  const { data, isLoading, isError } = useTickets(orgId!, undefined, true);
+  const { data, isLoading, isError } = useTickets(orgId!, undefined, true, role === "agent");
 
   if (role !== "agent") {
     return (
