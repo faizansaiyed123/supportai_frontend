@@ -34,6 +34,12 @@ If you do, the backend must allow that origin. Restart the backend with the matc
 use the backend's `run.py --frontend-origin http://localhost:3001`. Authentication uses cookies, so
 a CORS mismatch makes every API call from the browser fail.
 
+## Reproducible dependency installs
+
+The committed `package-lock.json` is the tested dependency graph. For a clean checkout, use
+`npm ci` rather than `npm install`; when intentionally changing dependencies, update
+`package.json` and `package-lock.json` together and run the CI checks before committing.
+
 ## Local development without Docker
 
 ```
