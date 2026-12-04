@@ -12,7 +12,8 @@ export type Capability =
   | "tickets:manage"
   | "customers:manage"
   | "conversations:respond"
-  | "members:manage";
+  | "members:manage"
+  | "members:read";
 
 const ROLE_CAPABILITIES: Record<Role, ReadonlySet<Capability>> = {
   owner: new Set<Capability>([
@@ -21,6 +22,7 @@ const ROLE_CAPABILITIES: Record<Role, ReadonlySet<Capability>> = {
     "customers:manage",
     "conversations:respond",
     "members:manage",
+    "members:read",
   ]),
   admin: new Set<Capability>([
     "knowledge:manage",
@@ -28,8 +30,14 @@ const ROLE_CAPABILITIES: Record<Role, ReadonlySet<Capability>> = {
     "customers:manage",
     "conversations:respond",
     "members:manage",
+    "members:read",
   ]),
-  agent: new Set<Capability>(["tickets:manage", "customers:manage", "conversations:respond"]),
+  agent: new Set<Capability>([
+    "tickets:manage",
+    "customers:manage",
+    "conversations:respond",
+    "members:read",
+  ]),
   viewer: new Set<Capability>([]),
 };
 

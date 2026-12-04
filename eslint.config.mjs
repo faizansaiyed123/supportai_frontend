@@ -1,12 +1,49 @@
-// ESLint 9 (flat config) - the project ships ESLint 9 + eslint-config-next as devDependencies but
-// never added a config file, so `npm run lint` failed with "no configuration found". This is the
-// Next.js 15 flat-config entry point. Source is TypeScript; ESLint loads @typescript-eslint
-// through eslint-config-next, so no extra parser config is needed here.
-import next from "eslint-config-next";
+import nextPlugin from "@next/eslint-plugin-next";
+import tsParser from "@typescript-eslint/parser";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+import react from "eslint-plugin-react";
+import reactHooks from "eslint-plugin-react-hooks";
+
+const sourceFiles = ["**/*.{js,jsx,ts,tsx}"];
 
 export default [
-  ...next,
   {
-    ignores: ["node_modules", "out", ".next", "dist"],
+    ignores: [
+      "**/node_modules/**",
+      "**/.next/**",
+      "**/out/**",
+      "**/dist/**",
+      "**/coverage/**",
+      "**/playwright-report/**",
+      "**/test-results/**",
+    ],
+  },
+  {
+    files: sourceFiles,
+    languageOptions: {
+      parser: tsParser,
+      parserOptions: {
+        ecmaVersion: "latest",
+        sourceType: "module",
+        ecmaFeatures: { jsx: true },
+      },
+    },
+    plugins: {
+      "@next/next": nextPlugin,
+      react,
+      "react-hooks": reactHooks,
+      "jsx-a11y": jsxA11y,
+    },
+    settings: {
+      react: { version: "detect" },
+    },
+    rules: {
+      ...nextPlugin.configs.recommended.rules,
+      ...react.configs.recommended.rules,
+      ...reactHooks.configs.recommended.rules,
+      ...jsxA11y.configs.recommended.rules,
+      "react/react-in-jsx-scope": "off",
+      "react/prop-types": "off",
+    },
   },
 ];

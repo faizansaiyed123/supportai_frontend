@@ -2,25 +2,54 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Inbox, LayoutDashboard, LogOut, Ticket, Users, UsersRound } from "lucide-react";
+import {
+  Briefcase,
+  FileText,
+  Inbox,
+  LayoutDashboard,
+  LogOut,
+  Ticket,
+  Users,
+  UsersRound,
+} from "lucide-react";
+
 import { cn } from "@/lib/utils/cn";
+import { roleCan } from "@/lib/auth/permissions";
 import { useAuth } from "@/lib/auth/AuthContext";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/my-work", label: "My Work", icon: Briefcase, roles: ["agent"] },
   { href: "/conversations", label: "Conversations", icon: Inbox },
   { href: "/tickets", label: "Tickets", icon: Ticket },
   { href: "/documents", label: "Knowledge base", icon: FileText },
   { href: "/customers", label: "Customers", icon: Users },
-  { href: "/team", label: "Team", icon: UsersRound },
+  {
+    href: "/team",
+    label: "Team",
+    icon: UsersRound,
+    capability: "members:manage" as const,
+  },
 ];
 
-/** The one navigation surface for the whole authenticated app - every page lives under this
- * shell (D035 - consistent navigation, not per-page reinvention). Highlights the active route
- * via usePathname rather than requiring each page to know it's "active." */
+/** One authenticated shell with navigation appropriate to the signed-in role. */
 export function Sidebar() {
   const pathname = usePathname();
   const { logout, role } = useAuth();
+
+  const visibleItems = NAV_ITEMS.filter((item) => {
+    if ("roles" in item && item.roles && !item.roles.includes(role ?? "")) {
+      return false;
+    }
+    if (
+      "capability" in item &&
+      item.capability &&
+      !roleCan(role, item.capability)
+    ) {
+      return false;
+    }
+    return true;
+  });
 
   return (
     <aside className="flex h-screen w-60 flex-col border-r border-neutral-200 bg-white">
@@ -28,9 +57,13 @@ export function Sidebar() {
         <span className="text-base font-semibold text-neutral-900">SupportAI</span>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Main navigation">
-        {NAV_ITEMS.map((item) => {
-          const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+      <nav
+        className="flex-1 space-y-1 overflow-y-auto p-3"
+        aria-label="Main navigation"
+      >
+        {visibleItems.map((item) => {
+          const isActive =
+            pathname === item.href || pathname.startsWith(`${item.href}/`);
           const Icon = item.icon;
           return (
             <Link
@@ -52,7 +85,11 @@ export function Sidebar() {
       </nav>
 
       <div className="border-t border-neutral-200 p-3">
-        {role && <p className="mb-2 px-3 text-xs capitalize text-neutral-400">Signed in as {role}</p>}
+        {role && (
+          <p className="mb-2 px-3 text-xs capitalize text-neutral-400">
+            Signed in as {role}
+          </p>
+        )}
         <button
           onClick={() => void logout()}
           className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"

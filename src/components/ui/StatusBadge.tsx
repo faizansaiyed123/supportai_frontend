@@ -1,5 +1,10 @@
 import { cn } from "@/lib/utils/cn";
-import type { ConversationStatus, DocumentStatus, TicketPriority, TicketStatus } from "@/types/api";
+import type {
+  ConversationStatus,
+  DocumentStatus,
+  TicketPriority,
+  TicketStatus,
+} from "@/types/api";
 
 type Tone = "neutral" | "info" | "warning" | "success" | "danger";
 
@@ -11,12 +16,6 @@ const toneClasses: Record<Tone, string> = {
   danger: "bg-danger-50 text-danger-700",
 };
 
-/**
- * The ONE place status -> color is decided (D035) - documents, tickets, and conversations all
- * have their own status enum, but "pending/processing"-ish states are always warning-toned,
- * terminal-good states are always success-toned, terminal-bad states are always danger-toned,
- * everywhere in the app. A page should never invent its own ad hoc status color.
- */
 const DOCUMENT_STATUS_TONE: Record<DocumentStatus, Tone> = {
   pending: "neutral",
   processing: "warning",
@@ -26,6 +25,7 @@ const DOCUMENT_STATUS_TONE: Record<DocumentStatus, Tone> = {
 
 const TICKET_STATUS_TONE: Record<TicketStatus, Tone> = {
   open: "info",
+  in_progress: "info",
   pending: "warning",
   resolved: "success",
   closed: "neutral",
@@ -41,6 +41,9 @@ const TICKET_PRIORITY_TONE: Record<TicketPriority, Tone> = {
 const CONVERSATION_STATUS_TONE: Record<ConversationStatus, Tone> = {
   open: "info",
   escalated: "warning",
+  in_progress: "info",
+  pending: "warning",
+  resolved: "success",
   closed: "neutral",
 };
 
@@ -62,13 +65,25 @@ export function DocumentStatusBadge({ status }: { status: DocumentStatus }) {
 }
 
 export function TicketStatusBadge({ status }: { status: TicketStatus }) {
-  return <Badge tone={TICKET_STATUS_TONE[status]}>{status}</Badge>;
+  return (
+    <Badge tone={TICKET_STATUS_TONE[status]}>
+      {status.replace("_", " ")}
+    </Badge>
+  );
 }
 
 export function TicketPriorityBadge({ priority }: { priority: TicketPriority }) {
   return <Badge tone={TICKET_PRIORITY_TONE[priority]}>{priority}</Badge>;
 }
 
-export function ConversationStatusBadge({ status }: { status: ConversationStatus }) {
-  return <Badge tone={CONVERSATION_STATUS_TONE[status]}>{status}</Badge>;
+export function ConversationStatusBadge({
+  status,
+}: {
+  status: ConversationStatus;
+}) {
+  return (
+    <Badge tone={CONVERSATION_STATUS_TONE[status]}>
+      {status.replace("_", " ")}
+    </Badge>
+  );
 }
