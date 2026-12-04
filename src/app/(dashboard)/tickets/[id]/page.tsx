@@ -281,7 +281,7 @@ export default function TicketDetailPage({
                 </Select>
               )}
 
-              {canAssign && ticket.status !== "closed" && (
+              {canAssign && !["resolved", "closed"].includes(ticket.status) && (
                 <Select
                   label="Assign to active agent"
                   defaultValue=""
