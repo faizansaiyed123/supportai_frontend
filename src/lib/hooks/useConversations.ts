@@ -38,7 +38,8 @@ export function useConversationMessages(
 export function useCreateConversation(orgId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => conversationsApi.create(orgId),
+    mutationFn: (customerId: string | null) =>
+      conversationsApi.create(orgId, { customer_id: customerId ?? undefined }),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: KEYS.list(orgId) }),
   });
