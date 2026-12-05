@@ -5,11 +5,11 @@
 # The backend is a SEPARATE repository with its own compose file, so it is not started here.
 # Point this frontend at a running backend with the API_URL variable:
 #
-#     API_URL=http://localhost:8000 docker compose up --build
+#     API_URL=http://localhost:8000/api docker compose up --build
 #
 # On Windows PowerShell:
 #
-#     $env:API_URL="http://localhost:8000"; docker compose up --build
+#     $env:API_URL="http://localhost:8000/api"; docker compose up --build
 
 services:
   frontend:
